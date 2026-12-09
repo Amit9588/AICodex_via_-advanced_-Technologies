@@ -1,11 +1,26 @@
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "./utils/firebase.js";
+import api from "./utils/axios.js";
 
 function App() {
+
+const handlelogin = async (token) => {
+  try{
+    const {data}  = await api.post('auth/login', { token });
+  }catch (error) {
+    console.log("Login error:", error);
+  }
+} 
+  
   const handleGoogleSignIn = async () => {
     try {
-      const result = await signInWithPopup(auth, googleProvider);
-      console.log("User:", result.user);
+      const data = await signInWithPopup(auth, googleProvider);
+      const token =  await data.user.getIdToken();
+      console.log("Token:", token);
+      await handlelogin(token);
+      console.log("Login successful", data);
+      
+      console.log("User:", data.user);
     } catch (error) {
       console.error("Google Sign-in Error:", error);
     }
