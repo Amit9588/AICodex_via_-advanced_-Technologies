@@ -1,6 +1,6 @@
-import redis from 'ioredis';
+import Redis from 'ioredis';
 
-const redisClient = new redis(process.env.Redis_URL);
+const redisClient = new Redis(process.env.Redis_URL);
 
 redisClient.on('connect', () => {
   console.log('Connected to Redis');

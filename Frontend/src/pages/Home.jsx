@@ -1,47 +1,60 @@
-import react from "react";
+
+import { useState } from "react";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "./../utils/firebase.js";
 import api from "./../utils/axios.js";
-
-
+import { FcGoogle } from "react-icons/fc";
 
 function Home() {
 
-
-const handlelogin = async (token) => {
-  try{
-    const {data}  = await api.post('auth/login', { token });
-  }catch (error) {
-    console.log("Login error:", error);
-  }
-} 
-  
-  const handleGoogleSignIn = async () => {
-    try {
-      const data = await signInWithPopup(auth, googleProvider);
-      const token =  await data.user.getIdToken();
-      console.log("Token:", token);
-      await handlelogin(token);
-      console.log("Login successful", data);
-      
-      console.log("User:", data.user);
-    } catch (error) {
-      console.error("Google Sign-in Error:", error);
+  const handleLogin = async (token) => {
+        try {
+            const { data } = await api.post("api/auth/login", { token })
+            console.log(data)
+            setUser(data,user)
+          } catch (error) {
+            
+            console.log(error)
+        }
     }
-  };
-    return (
-    <div className="bg-black h-screen flex items-center justify-center">
-      <div className ="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-        <div className="bg-white p-8 rounded-lg">
-          <h2 className="text-xl font-bold mb-4">Welcome to Our App</h2>
-          <p className="text-gray-600 mb-4">Please sign in to continue.</p>
-          <button
-            onClick={handleGoogleSignIn}
-            className="bg-blue-500 text-white px-4 py-2 rounded"
-          >
-            Continue with Google
-          </button>
-        </div>
+
+
+    const handleGoogleSignIn = async () => {
+        const data = await signInWithPopup(auth, googleProvider)
+        const token = await data.user.getIdToken()
+        console.log(token)
+        await handleLogin(token)
+        console.log(data)
+    }
+
+  return (
+    <div className="h-screen w-full flex items-center justify-center bg-[#050607] text-white overflow-hidden">
+
+      <div className="w-[340px] max-w-[calc(100%-32px)] bg-[#111318] border border-white/[0.08] rounded-xl px-4 py-4 flex flex-col gap-1">
+
+        <h2 className="text-[12px] font-semibold text-slate-100 tracking-tight">
+          Welcome to AI Cortex
+        </h2>
+
+        <p className="text-[13px] text-slate-500">
+          Please login to continue using the app.
+        </p>
+
+        <button
+          className="w-full flex items-center justify-center gap-3 py-[11px] rounded-xl text-sm font-medium text-white
+          bg-gradient-to-br from-indigo-500 to-violet-700
+          hover:from-indigo-400 hover:to-violet-600
+          active:from-indigo-600 active:to-violet-800
+          border border-indigo-500/30
+          shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50
+          transition-all duration-150 cursor-pointer select-none
+          disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={handleGoogleSignIn}
+        >
+          <FcGoogle size={16} />
+          Continue with google
+        </button>
+
       </div>
     </div>
   );

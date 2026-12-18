@@ -4,8 +4,8 @@ dotenv.config();
 import connectDB from './config/db.js';
 import router from './routes/auth.routes.js';
  
-const app = express();
 const PORT = process.env.PORT ;
+const app = express();
 
 app.use(express.json());
 app.use('/', router);
