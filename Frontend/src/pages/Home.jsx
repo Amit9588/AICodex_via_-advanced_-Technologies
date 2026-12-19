@@ -1,22 +1,28 @@
 
-import { useState } from "react";
+// { useState } from "react";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "./../utils/firebase.js";
 import api from "./../utils/axios.js";
 import { FcGoogle } from "react-icons/fc";
+import { useDispatch, useSelector } from "react-redux";
+import { setUserdata } from "../redux/userSlice.js";
 
 function Home() {
+    const {userData}=useSelector(state=>state.user)
+    const dispatch=useDispatch()
+    const handleLogin = async (token) => {
+  try {
+    const { data } = await api.post("api/auth/login", { token });
 
-  const handleLogin = async (token) => {
-        try {
-            const { data } = await api.post("api/auth/login", { token })
-            console.log(data)
-            setUser(data,user)
-          } catch (error) {
-            
-            console.log(error)
-        }
-    }
+    console.log("Backend response:", data);
+    dispatch(setUserdata(data.user ?? data));
+
+  } catch (error) {
+    console.error("Status:", error.response?.status);
+    console.error("Backend error:", error.response?.data);
+    console.error("Full error:", error);
+  }
+};
 
 
     const handleGoogleSignIn = async () => {
@@ -29,8 +35,7 @@ function Home() {
 
   return (
     <div className="h-screen w-full flex items-center justify-center bg-[#050607] text-white overflow-hidden">
-
-      <div className="w-[340px] max-w-[calc(100%-32px)] bg-[#111318] border border-white/[0.08] rounded-xl px-4 py-4 flex flex-col gap-1">
+    {!userData && <div className="w-[340px] max-w-[calc(100%-32px)] bg-[#111318] border border-white/[0.08] rounded-xl px-4 py-4 flex flex-col gap-1">
 
         <h2 className="text-[12px] font-semibold text-slate-100 tracking-tight">
           Welcome to AI Cortex
@@ -55,7 +60,8 @@ function Home() {
           Continue with google
         </button>
 
-      </div>
+      </div>}
+  
     </div>
   );
 }

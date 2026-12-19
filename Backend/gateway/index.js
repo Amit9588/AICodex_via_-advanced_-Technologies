@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 
 import protect from './middleware/auth.middleware.js';
 import { getCurrentUser } from './controller/user.controller.js';
+import { proxywithHeader } from './utils/proxywthHeader.js';
 
 dotenv.config();
 
@@ -29,6 +30,14 @@ app.use(cookieParser());
 
 // Auth service proxy
 app.use('/api/auth', proxy(process.env.AUTH_SERVICE_URL));
+
+// Chat service proxy
+
+app.use('/api/chat', protect,proxywithHeader(process.env.CHAT_SERVICE_URL));
+
+// Agent Service proxy
+
+app.use("/api/agent", protect , proxy(process.env.AGENT_SERVICE_URL))
 
 // Protected route
 app.use('/api/me', protect, getCurrentUser);
